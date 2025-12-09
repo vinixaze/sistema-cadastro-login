@@ -1,0 +1,55 @@
+<div class="container">
+  <mat-card class="login-card">
+    <mat-card-header>
+      <mat-card-title>Login</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <div *ngIf="loginSuccess" class="success-message">
+        <mat-icon class="success-icon">check_circle</mat-icon>
+        <h2>SUCESSO! VOCÊ ESTÁ LOGADO</h2>
+        <button mat-raised-button color="primary" (click)="goBack()" class="full-width">
+          <mat-icon>arrow_back</mat-icon>
+          Voltar
+        </button>
+      </div>
+
+      <form *ngIf="!loginSuccess">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Usuário</mat-label>
+          <input matInput [(ngModel)]="credentials.username" name="username" required>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Senha</mat-label>
+          <input matInput 
+                 [type]="passwordVisible ? 'text' : 'password'" 
+                 [(ngModel)]="credentials.password" 
+                 name="password" 
+                 required>
+          <button mat-icon-button matSuffix (click)="passwordVisible = !passwordVisible" type="button">
+            <mat-icon>{{passwordVisible ? 'visibility_off' : 'visibility'}}</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <div *ngIf="loginError" class="error-message">
+          <mat-icon>error</mat-icon>
+          Credenciais inválidas. Tente novamente.
+        </div>
+
+        <button mat-raised-button color="primary" (click)="login()" class="full-width"
+                [disabled]="!credentials.username || !credentials.password">
+          Entrar
+        </button>
+
+        <button mat-button color="accent" (click)="recoverPassword()" class="full-width">
+          Esqueci minha senha
+        </button>
+
+        <button mat-button color="primary" (click)="goToRegister()" class="full-width">
+          Criar nova conta
+        </button>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

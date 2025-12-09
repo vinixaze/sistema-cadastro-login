@@ -1,0 +1,146 @@
+<div class="container">
+  <mat-card class="register-card">
+    <mat-card-header>
+      <mat-card-title>Cadastro de Usuário</mat-card-title>
+    </mat-card-header>
+    
+    <mat-card-content>
+      <form (submit)="$event.preventDefault()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Usuário</mat-label>
+            <input matInput 
+                   #usernameInput
+                   [(ngModel)]="user.username" 
+                   name="username" 
+                   (keydown)="onKeyDown($event, emailInput)"
+                   required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Email</mat-label>
+            <input matInput 
+                   #emailInput
+                   type="email" 
+                   [(ngModel)]="user.email" 
+                   name="email" 
+                   (keydown)="onKeyDown($event, passwordInput)"
+                   required>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Senha</mat-label>
+            <input matInput 
+                   #passwordInput
+                   [type]="passwordVisible ? 'text' : 'password'" 
+                   [(ngModel)]="user.password" 
+                   name="password" 
+                   (input)="validatePassword()"
+                   (keydown)="onKeyDown($event, cepInput)"
+                   required>
+            <button mat-icon-button matSuffix (click)="passwordVisible = !passwordVisible" type="button">
+              <mat-icon>{{passwordVisible ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <div class="password-requirements" *ngIf="user.password">
+            <div class="req-item" [class.valid]="user.password.length >= 8">
+              <mat-icon>{{user.password.length >= 8 ? 'check_circle' : 'cancel'}}</mat-icon>
+              Mínimo 8 caracteres
+            </div>
+            <div class="req-item" [class.valid]="/[A-Z]/.test(user.password)">
+              <mat-icon>{{/[A-Z]/.test(user.password) ? 'check_circle' : 'cancel'}}</mat-icon>
+              Letra maiúscula
+            </div>
+            <div class="req-item" [class.valid]="/[a-z]/.test(user.password)">
+              <mat-icon>{{/[a-z]/.test(user.password) ? 'check_circle' : 'cancel'}}</mat-icon>
+              Letra minúscula
+            </div>
+            <div class="req-item" [class.valid]="/[0-9]/.test(user.password)">
+              <mat-icon>{{/[0-9]/.test(user.password) ? 'check_circle' : 'cancel'}}</mat-icon>
+              Número
+            </div>
+            <div class="req-item" [class.valid]="/[!@#$%^&*]/.test(user.password)">
+              <mat-icon>{{/[!@#$%^&*]/.test(user.password) ? 'check_circle' : 'cancel'}}</mat-icon>
+              Caractere especial
+            </div>
+          </div>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>CEP</mat-label>
+            <input matInput 
+                   #cepInput
+                   [(ngModel)]="user.cep" 
+                   name="cep" 
+                   (input)="formatCep($event)"
+                   (blur)="buscarCep()"
+                   (keydown)="onKeyDown($event, streetInput)"
+                   placeholder="00000000">
+            <mat-icon matSuffix *ngIf="loadingCep">
+              <mat-spinner diameter="20"></mat-spinner>
+            </mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Rua</mat-label>
+            <input matInput 
+                   #streetInput
+                   [(ngModel)]="user.street" 
+                   name="street" 
+                   (keydown)="onKeyDown($event, neighborhoodInput)"
+                   readonly>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="half-width">
+            <mat-label>Bairro</mat-label>
+            <input matInput 
+                   #neighborhoodInput
+                   [(ngModel)]="user.neighborhood" 
+                   name="neighborhood" 
+                   (keydown)="onKeyDown($event, cityInput)"
+                   readonly>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="quarter-width">
+            <mat-label>Cidade</mat-label>
+            <input matInput 
+                   #cityInput
+                   [(ngModel)]="user.city" 
+                   name="city" 
+                   (keydown)="onKeyDown($event, stateInput)"
+                   readonly>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="quarter-width">
+            <mat-label>Estado</mat-label>
+            <input matInput 
+                   #stateInput
+                   [(ngModel)]="user.state" 
+                   name="state" 
+                   readonly>
+          </mat-form-field>
+        </div>
+
+        <button mat-raised-button color="accent" type="button" (click)="openBottomSheet()" class="full-width">
+          <mat-icon>add_circle</mat-icon>
+          Informações Extras
+        </button>
+
+        <p *ngIf="user.additionalInfo" class="info-display">
+          <mat-icon>info</mat-icon> {{ user.additionalInfo }}
+        </p>
+
+        <div class="button-group">
+          <button mat-raised-button color="primary" type="button" (click)="register()" class="full-width" 
+                  [disabled]="!user.username || !user.password || !isPasswordValid()">
+            Cadastrar
+          </button>
+
+          <button mat-button color="primary" type="button" (click)="goToLogin()" class="full-width">
+            Já tem conta? Faça login
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+</div>

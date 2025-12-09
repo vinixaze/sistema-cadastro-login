@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,6 +13,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { UserService } from '../../services/user.service';
 import { CepService } from '../../services/cep.service';
 import { User } from '../../models/user.model';
+
 @Component({
   selector: 'app-bottom-sheet',
   template: `
@@ -90,7 +91,8 @@ export class RegisterComponent {
     private cepService: CepService,
     private bottomSheet: MatBottomSheet,
     private router: Router,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private cdr: ChangeDetectorRef
   ) {}
 
   onKeyDown(event: KeyboardEvent, nextInput?: HTMLElement) {
@@ -165,22 +167,23 @@ export class RegisterComponent {
   }
 
   openBottomSheet() {
-  const sheetRef = this.bottomSheet.open(BottomSheetComponent);
-  
-  sheetRef.instance.data = this.user.additionalInfo || '';
-  
-  sheetRef.afterDismissed().subscribe(result => {
-    if (result !== undefined && result !== null) {
-      this.user.additionalInfo = result;
-      setTimeout(() => {
-        const infoDisplay = document.querySelector('.info-display');
-        if (infoDisplay) {
-          infoDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-      }, 100);
-    }
-  });
-}
+    const sheetRef = this.bottomSheet.open(BottomSheetComponent);
+    
+    sheetRef.instance.data = this.user.additionalInfo || '';
+    
+    sheetRef.afterDismissed().subscribe(result => {
+      if (result !== undefined && result !== null) {
+        this.user.additionalInfo = result;
+        this.cdr.detectChanges();
+        setTimeout(() => {
+          const infoDisplay = document.querySelector('.info-display');
+          if (infoDisplay) {
+            infoDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }, 100);
+      }
+    });
+  }
 
   register() {
     if (!this.isPasswordValid()) {

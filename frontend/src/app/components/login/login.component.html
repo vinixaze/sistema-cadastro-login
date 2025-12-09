@@ -14,7 +14,7 @@
         </button>
       </div>
 
-      <form *ngIf="!loginSuccess">
+      <form *ngIf="!loginSuccess" (ngSubmit)="login($event)">
         <mat-form-field appearance="outline" class="full-width">
           <mat-label>Usuário</mat-label>
           <input matInput [(ngModel)]="credentials.username" name="username" required>
@@ -37,16 +37,17 @@
           Credenciais inválidas. Tente novamente.
         </div>
 
-        <button mat-raised-button color="primary" (click)="login()" class="full-width"
-                [disabled]="!credentials.username || !credentials.password">
-          Entrar
+        <button mat-raised-button color="primary" type="submit" class="full-width"
+                [disabled]="isSubmitting || !credentials.username || !credentials.password">
+          <span *ngIf="!isSubmitting">Entrar</span>
+          <span *ngIf="isSubmitting">Processando...</span>
         </button>
 
-        <button mat-button color="accent" (click)="recoverPassword()" class="full-width">
+        <button mat-button color="accent" (click)="recoverPassword()" class="full-width" [disabled]="isSubmitting">
           Esqueci minha senha
         </button>
 
-        <button mat-button color="primary" (click)="goToRegister()" class="full-width">
+        <button mat-button color="primary" (click)="goToRegister()" class="full-width" [disabled]="isSubmitting">
           Criar nova conta
         </button>
       </form>
